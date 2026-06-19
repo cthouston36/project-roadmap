@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | Project Roadmap{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+  <div>
+    <h1>Shop Roadmap</h1>
+    <p>Track active projects, upcoming milestones, and past-due work.</p>
+  </div>
+  <a class="button" href="{{ url_for('projects.create') }}">Create Project</a>
+</section>
+
+<section class="summary-grid">
+  <article class="metric">
+    <span>{{ projects|length }}</span>
+    <p>Projects</p>
+  </article>
+  <article class="metric warning">
+    <span>{{ approaching|length }}</span>
+    <p>Due within 7 days</p>
+  </article>
+  <article class="metric danger">
+    <span>{{ overdue|length }}</span>
+    <p>Overdue</p>
+  </article>
+</section>
+
+<section class="content-grid">
+  <div>
+    <div class="section-title">
+      <h2>Projects</h2>
+      <a href="{{ url_for('projects.index') }}">View all</a>
+    </div>
+    <div class="card-list">
+      {% for project in projects %}
+        <a class="project-card" href="{{ url_for('projects.detail', project_id=project.id) }}">
+          <div>
+            <h3>{{ project.name }}</h3>
+            <p>{{ project.owner.name }} · {{ project.status|title }}</p>
+          </div>
+          <div class="progress">
+            <span style="width: {{ project.completion_percent }}%"></span>
+          </div>
+          <small>{{ project.completion_percent }}% complete</small>
+        </a>
+      {% else %}
+        <p class="empty">No projects yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <aside>
+    <div class="section-title">
+      <h2>Needs Attention</h2>
+    </div>
+    <div class="timeline-list">
+      {% for milestone in overdue + approaching %}
+        <a class="timeline-item {{ milestone.state }}" href="{{ url_for('projects.detail', project_id=milestone.project_id) }}">
+          <strong>{{ milestone.title }}</strong>
+          <span>{{ milestone.project.name }}</span>
+          <small>{{ milestone.due_date.strftime("%b %d, %Y") }} · {{ milestone.state|title }}</small>
+        </a>
+      {% else %}
+        <p class="empty">No urgent milestones.</p>
+      {% endfor %}
+    </div>
+  </aside>
+</section>
+{% endblock %}
+

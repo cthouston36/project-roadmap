@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}New Project | Project Roadmap{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+  <div>
+    <h1>New Project</h1>
+    <p>Create the main roadmap record. Milestones and deliverables can be added next.</p>
+  </div>
+</section>
+
+<form class="form-panel" method="post">
+  <label>
+    Project name
+    <input name="name" required maxlength="180">
+  </label>
+  <label>
+    Description
+    <textarea name="description" rows="4"></textarea>
+  </label>
+  <div class="form-grid">
+    <label>
+      Existing owner
+      <select name="owner_id">
+        <option value="">Select owner</option>
+        {% for owner in owners %}
+          <option value="{{ owner.id }}">{{ owner.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>
+      New owner
+      <input name="owner_name" maxlength="120">
+    </label>
+  </div>
+  <div class="form-grid">
+    <label>
+      Start date
+      <input type="date" name="start_date" required>
+    </label>
+    <label>
+      Target date
+      <input type="date" name="target_date">
+    </label>
+    <label>
+      Status
+      <select name="status">
+        <option value="active">Active</option>
+        <option value="on-hold">On hold</option>
+        <option value="complete">Complete</option>
+      </select>
+    </label>
+  </div>
+  <button class="button" type="submit">Create Project</button>
+</form>
+{% endblock %}
+

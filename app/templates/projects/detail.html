@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}{{ project.name }} | Project Roadmap{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+  <div>
+    <h1>{{ project.name }}</h1>
+    <p>{{ project.owner.name }} · {{ project.status|title }} · Target {{ project.target_date.strftime("%b %d, %Y") if project.target_date else "not set" }}</p>
+  </div>
+  <a class="button button-secondary" href="{{ url_for('calendar.index') }}">Calendar</a>
+</section>
+
+<section class="project-overview">
+  <div>
+    <h2>Roadmap</h2>
+    <p>{{ project.description or "No description provided." }}</p>
+  </div>
+  <div>
+    <span class="big-percent">{{ project.completion_percent }}%</span>
+    <div class="progress large"><span style="width: {{ project.completion_percent }}%"></span></div>
+  </div>
+</section>
+
+<section class="content-grid">
+  <div>
+    <div class="section-title">
+      <h2>Milestones</h2>
+    </div>
+    <div class="timeline-list">
+      {% for milestone in project.milestones %}
+        <div class="timeline-item {{ milestone.state }}">
+          <div>
+            <strong>{{ milestone.title }}</strong>
+            <span>{{ milestone.due_date.strftime("%b %d, %Y") }} · {{ milestone.state|title }}</span>
+            {% if milestone.notes %}<small>{{ milestone.notes }}</small>{% endif %}
+          </div>
+          {% if not milestone.completed_at %}
+            <form method="post" action="{{ url_for('projects.complete_milestone', milestone_id=milestone.id) }}">
+              <button class="button button-small" type="submit">Confirm Complete</button>
+            </form>
+          {% endif %}
+        </div>
+      {% else %}
+        <p class="empty">No milestones yet.</p>
+      {% endfor %}
+    </div>
+
+    <form class="form-panel compact" method="post" action="{{ url_for('projects.add_milestone', project_id=project.id) }}">
+      <h3>Add Milestone</h3>
+      <label>Title <input name="title" required maxlength="180"></label>
+      <label>Due date <input type="date" name="due_date" required></label>
+      <label>Notes <textarea name="notes" rows="3"></textarea></label>
+      <button class="button" type="submit">Add Milestone</button>
+    </form>
+  </div>
+
+  <aside>
+    <div class="section-title">
+      <h2>Deliverables</h2>
+    </div>
+    <ul class="deliverables">
+      {% for deliverable in project.deliverables %}
+        <li>
+          <strong>{{ deliverable.name }}</strong>
+          {% if deliverable.details %}<span>{{ deliverable.details }}</span>{% endif %}
+        </li>
+      {% else %}
+        <li>No deliverables yet.</li>
+      {% endfor %}
+    </ul>
+    <form class="form-panel compact" method="post" action="{{ url_for('projects.add_deliverable', project_id=project.id) }}">
+      <h3>Add Deliverable</h3>
+      <label>Name <input name="name" required maxlength="180"></label>
+      <label>Details <textarea name="details" rows="3"></textarea></label>
+      <button class="button" type="submit">Add Deliverable</button>
+    </form>
+  </aside>
+</section>
+{% endblock %}
+

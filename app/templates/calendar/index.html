@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Calendar | Project Roadmap{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+  <div>
+    <h1>Calendar</h1>
+    <p>View project targets and milestone due dates by month.</p>
+  </div>
+</section>
+
+<div class="toolbar">
+  <label>
+    Owner
+    <select id="owner-filter">
+      <option value="">All owners</option>
+      {% for owner in owners %}
+        <option value="{{ owner.id }}">{{ owner.name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <div class="calendar-controls">
+    <button class="button button-small button-secondary" id="prev-month" type="button">Previous</button>
+    <strong id="calendar-label"></strong>
+    <button class="button button-small button-secondary" id="next-month" type="button">Next</button>
+  </div>
+</div>
+
+<section class="calendar" id="calendar"></section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/calendar.js') }}"></script>
+{% endblock %}
+

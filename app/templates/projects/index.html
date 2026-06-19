@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Projects | Project Roadmap{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+  <div>
+    <h1>Projects</h1>
+    <p>Filter project timelines by owner and open each roadmap.</p>
+  </div>
+  <a class="button" href="{{ url_for('projects.create') }}">New Project</a>
+</section>
+
+<form class="toolbar" method="get">
+  <label>
+    Owner
+    <select name="owner_id" onchange="this.form.submit()">
+      <option value="">All owners</option>
+      {% for owner in owners %}
+        <option value="{{ owner.id }}" {% if selected_owner_id == owner.id %}selected{% endif %}>{{ owner.name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+</form>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Project</th>
+        <th>Owner</th>
+        <th>Status</th>
+        <th>Target</th>
+        <th>Completion</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for project in projects %}
+        <tr>
+          <td><a href="{{ url_for('projects.detail', project_id=project.id) }}">{{ project.name }}</a></td>
+          <td>{{ project.owner.name }}</td>
+          <td>{{ project.status|title }}</td>
+          <td>{{ project.target_date.strftime("%b %d, %Y") if project.target_date else "Not set" }}</td>
+          <td>{{ project.completion_percent }}%</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5">No projects found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
